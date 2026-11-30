@@ -228,6 +228,13 @@ test('projectLineOrder keeps listed parts together around unkeyed ones (#877)', 
   assert.ok(line.includes('⏱️  5m | my-project'), line);
 });
 
+test('projectLineOrder can move the compactions count in the compact layout (#885)', () => {
+  const config = compact({ projectLineOrder: ['model', 'compactions'], display: { showCompactions: true, showDuration: true } });
+  const stdin = { cost: { total_duration_ms: 5 * MINUTE } };
+  const line = lines(ctx({ stdin, config, transcript: { compactionCount: 2 } }))[0];
+  assert.equal(line, '[Opus] █████░░░░░ 45% | Compactions: 2 | my-project | ⏱️  5m');
+});
+
 const gitStatus = { branch: 'main', isDirty: true, ahead: 3, behind: 1, lineDiff: { added: 12, deleted: 4 }, fileStats: { modified: 2, added: 1, deleted: 1, untracked: 3, trackedFiles: [] } };
 const gitConfig = { gitStatus: { showAheadBehind: true, showFileStats: true, showWorktree: true, pushWarningThreshold: 2, pushCriticalThreshold: 3 } };
 
@@ -268,6 +275,16 @@ test("the git files line keeps git's order and hides below 60 columns", () => {
   assert.equal(plain(files), '~a.ts(+1)  ~b.ts(+1)  ~c.ts(+1)  ~d.ts(+1)  ~e.ts(+1)  ~f.ts(+1)  +2 more  ?3');
   assert.ok(files.includes(`file://${cwd}/a.ts`));
   assert.ok(!lines(c, 59).some((line) => line.includes('a.ts')));
+});
+
+test('a running Bash target is cut from the start, not shortened like a path (#890)', () => {
+  const bash = (target) => ({ id: target, name: 'Bash', status: 'running', target, startTime: ago(MINUTE) });
+  const config = { display: { showTools: true } };
+  const shown = (target) => lines(ctx({ transcript: { tools: [bash(target)] }, config }))[2];
+  assert.equal(shown('git -C /home/me/project status'), '◐ Bash: git -C /home/me/p...');
+  assert.equal(shown('curl -s https://example.com/ap...'), '◐ Bash: curl -s https://e...');
+  assert.equal(shown('npm test -- --watch'), '◐ Bash: npm test -- --watch');
+  assert.equal(shown('echo \x1b[31mred\x1b[0m'), '◐ Bash: echo red');
 });
 
 test('showSeparators puts a rule before the first activity line, clamped to the width', () => {
