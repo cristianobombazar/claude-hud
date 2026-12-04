@@ -90,7 +90,7 @@ test('boolean options accept only booleans', () => {
 
 test('enum options accept only their listed values', () => {
   const enums = {
-    language: ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW'],
+    language: ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW', 'pt-BR'],
     lineLayout: ['compact', 'expanded'],
     pathLevels: [1, 2, 3, 'full'],
     'gitStatus.branchOverflow': ['truncate', 'wrap'],
@@ -196,6 +196,13 @@ test('element lists keep known names once, in order', () => {
   }
   assert.deepEqual(mergeConfig({ projectLineOrder: ['bogus'] }).projectLineOrder, []);
   assert.deepEqual(mergeConfig({ display: { rightAlign: 'context' } }).display.rightAlign, []);
+});
+
+test('protectedBranches keeps trimmed, sanitized names once each (#902)', () => {
+  const branches = (value) => mergeConfig({ gitStatus: { protectedBranches: value } }).gitStatus.protectedBranches;
+  assert.deepEqual(branches([' main ', 'master', 'main', '', 7, 'evil\x1b[31m']), ['main', 'master', 'evil']);
+  assert.deepEqual(branches('main'), []);
+  assert.deepEqual(DEFAULT_CONFIG.gitStatus.protectedBranches, []);
 });
 
 test('mergeGroups need two known elements and never reuse an element', () => {

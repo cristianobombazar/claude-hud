@@ -4,6 +4,16 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-04
+
+### Added
+- `gitStatus.protectedBranches` flags branches you want to be careful on. Set it to `["main", "master"]` and those branches show as `git:(🚨main🚨)` in the critical color. Empty by default. Thanks to @vz3 (#902).
+
+## [0.18.0] - 2026-12-03
+
+### Added
+- Brazilian Portuguese labels: set `language` to `pt-BR` (#899).
+
 ## [0.17.2] - 2026-12-01
 
 ### Fixed

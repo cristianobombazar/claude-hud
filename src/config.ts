@@ -12,7 +12,7 @@ const MAX_CONFIG_FILE_BYTES = 64 * 1024;
 const MAX_CONFIG_NESTING_DEPTH = 8;
 const UNSAFE_CONFIG_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
-const LANGUAGES = ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW'] as const satisfies readonly Language[];
+const LANGUAGES = ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW', 'pt-BR'] as const satisfies readonly Language[];
 const LINE_LAYOUTS = ['compact', 'expanded'] as const;
 const PATH_LEVELS = [1, 2, 3, 'full'] as const;
 const CONTEXT_VALUE_MODES = ['percent', 'tokens', 'remaining', 'both'] as const;
@@ -123,6 +123,7 @@ export interface HudConfig {
     showFileStats: boolean;
     showWorktree: boolean;
     branchOverflow: GitBranchOverflowMode;
+    protectedBranches: string[];
     pushWarningThreshold: number;
     pushCriticalThreshold: number;
   };
@@ -229,6 +230,7 @@ export const DEFAULT_CONFIG: HudConfig = {
     showFileStats: false,
     showWorktree: false,
     branchOverflow: 'truncate',
+    protectedBranches: [],
     pushWarningThreshold: 0,
     pushCriticalThreshold: 0,
   },
@@ -357,6 +359,16 @@ const names = (known: readonly unknown[], nonEmpty: boolean): Rule => rule(`a li
   return kept.length > 0 || !nonEmpty ? kept : fallback;
 });
 
+// Branch names, each trimmed and kept once; anything else is dropped.
+const branchNames = rule('a list of branch names', (value, fallback) => {
+  if (!Array.isArray(value)) return fallback;
+  const kept = value
+    .filter((item): item is string => typeof item === 'string')
+    .map(item => truncateString(sanitizeDisplayText(item).trim(), 100, ''))
+    .filter(Boolean);
+  return [...new Set(kept)].slice(0, 20);
+}, true);
+
 // Groups need two or more known elements, and an element joins at most one group.
 const mergeGroups = rule(`a list of groups, each 2 or more of ${list(ELEMENTS)}, each element in one group`, (value, fallback) => {
   if (!Array.isArray(value)) return fallback;
@@ -406,6 +418,7 @@ const RULES: Record<string, Rule> = {
   'elementOrder': names(ELEMENTS, true),
   'projectLineOrder': names(FIRST_LINE_SEGMENTS, false),
   'gitStatus.branchOverflow': oneOf(GIT_BRANCH_OVERFLOW_MODES),
+  'gitStatus.protectedBranches': branchNames,
   'gitStatus.pushWarningThreshold': floorAtLeastZero,
   'gitStatus.pushCriticalThreshold': floorAtLeastZero,
   'display.addedDirsLayout': oneOf(ADDED_DIRS_LAYOUTS),
