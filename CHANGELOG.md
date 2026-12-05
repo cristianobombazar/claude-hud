@@ -4,6 +4,16 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-05
+
+### Changed
+- In bar mode, the 5-hour usage bar is now labeled `5h` when the Weekly or a model window is shown beside it: `Usage 5h ██░░ 6% … | Weekly ███░ 33% …`. With only the 5-hour bar, the line is unchanged. Compact layout and stacked bar rows are unchanged (#897).
+
+## [0.19.1] - 2026-12-04
+
+### Fixed
+- With `display.contextValue` set to `both`, the context value no longer puts Claude Code's percent over the full `context_window_size` when Claude Code measured that percent against its smaller auto-compact window. It showed `18% (86k/1.0M)`; it now shows `18% (86k)`. Set `display.autoCompactWindow` to your window size to see the ratio (#905).
+
 ## [0.19.0] - 2026-12-04
 
 ### Added
